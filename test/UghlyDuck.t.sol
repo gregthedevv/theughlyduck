@@ -85,15 +85,16 @@ contract UghlyDuckTest is Test {
         vm.deal(alice, 100 ether);
         vm.prank(alice);
         duck.mint{value: 550 * PRICE}(550);
-        duck.ownerMint(owner, 4);
+        duck.ownerMint(bob, 4);
         vm.prank(bob);
         vm.expectRevert(UghlyDuck.SoldOut.selector);
         duck.mint{value: 2 * PRICE}(2);
         vm.prank(bob);
         duck.mint{value: PRICE}(1);
         assertEq(duck.totalSupply(), 555);
+        assertEq(duck.balanceOf(bob), 5);
         vm.expectRevert(UghlyDuck.SoldOut.selector);
-        duck.ownerMint(owner, 1);
+        duck.ownerMint(bob, 1);
     }
 
     function test_OnlyOwnerFunctions() public {
@@ -163,8 +164,9 @@ contract UghlyDuckTest is Test {
         uint256[3] memory qs = [uint256(a) % 300 + 1, uint256(b) % 300 + 1, uint256(c) % 300 + 1];
         for (uint256 i; i < 3; ++i) {
             uint256 q = qs[i];
+            bool over = duck.totalSupply() + q > 555; // read before prank: prank applies to the next call only
             vm.prank(alice);
-            if (duck.totalSupply() + q > 555) {
+            if (over) {
                 vm.expectRevert(UghlyDuck.SoldOut.selector);
                 duck.mint{value: q * PRICE}(q);
             } else {
