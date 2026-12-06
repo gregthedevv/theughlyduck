@@ -31,7 +31,7 @@ export const site = {
   /** Shown until the contract address is set (VITE_NFT_CONTRACT). Keep in sync with the deploy settings. */
   collection: {
     symbol: "UGHLY",
-    supply: 555,
+    supply: 111,
     priceHype: "0.01",
     maxPerWallet: 5,
     network: "Elysium",
@@ -39,9 +39,9 @@ export const site = {
   },
 
   hero: {
-    kicker: "555 ducks on Elysium",
+    kicker: "111 ducks on Elysium",
     title: "The Ughly Duck",
-    lede: "A collection of 555 hand-made ducks that never made it into the pretty pond. Minted on Elysium, the fast Layer 2 next to Hyperliquid.",
+    lede: "A collection of 111 hand-made ducks that never made it into the pretty pond. Minted on Elysium, the fast Layer 2 next to Hyperliquid.",
   },
 
   mint: {
@@ -64,7 +64,7 @@ export const site = {
 
   faq: [
     { q: "How much does it cost?", a: "0.01 HYPE per duck, plus a small gas fee in HYPE on Elysium." },
-    { q: "How many can I mint?", a: "Up to 5 per wallet, while supply lasts. There are 555 ducks in total and never more." },
+    { q: "How many can I mint?", a: "Up to 5 per wallet, while supply lasts. There are 111 ducks in total and never more." },
     { q: "Which network is it on?", a: "Elysium (chain 99901), Kinetiq's Layer 2 next to Hyperliquid. Gas is paid in HYPE. When you connect, your wallet is offered a switch to Elysium." },
     { q: "When do I see my duck?", a: "Right after minting you own a numbered duck. The artwork is revealed after mint; until then it shows a mystery card." },
     { q: "Which wallets work?", a: "MetaMask, Rabby, Coinbase Wallet, OKX, Trust, Phantom, Bitget and Brave, plus most wallets that support EIP-6963." },
@@ -78,7 +78,7 @@ export const site = {
       title: "Terms of use",
       intro: "These terms apply when you use this website to view or mint The Ughly Duck. By using it you agree to them.",
       sections: [
-        { h: "What this is", p: "The Ughly Duck is a collection of 555 ERC-721 tokens on the Elysium network. This website lets you mint them from your own wallet. Minting happens on-chain through a smart contract; the website never holds your funds." },
+        { h: "What this is", p: "The Ughly Duck is a collection of 111 ERC-721 tokens on the Elysium network. This website lets you mint them from your own wallet. Minting happens on-chain through a smart contract; the website never holds your funds." },
         { h: "A collectible, not an investment", p: "A duck is a digital collectible. It carries no promise of value, profit, rewards, dividends or utility. Its price on any marketplace can go to zero." },
         { h: "Your wallet, your responsibility", p: "You connect your own self-custody wallet and approve every transaction yourself. Check each request before you sign it. We will never ask for your seed phrase or private key." },
         { h: "Smart contract risk", p: "The contract has been tested but not independently audited. Blockchains, wallets and networks can fail or be attacked, and transactions can't be reversed." },

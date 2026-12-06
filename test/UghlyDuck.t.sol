@@ -17,7 +17,7 @@ contract UghlyDuckTest is Test {
     receive() external payable {}
 
     function setUp() public {
-        duck = new UghlyDuck("The Ughly Duck", "UGHLY", 555, PRICE, 5, "https://example.com/hidden.json");
+        duck = new UghlyDuck("The Ughly Duck", "UGHLY", 111, PRICE, 5, "https://example.com/hidden.json");
         vm.deal(alice, 10 ether);
         vm.deal(bob, 10 ether);
     }
@@ -26,7 +26,7 @@ contract UghlyDuckTest is Test {
 
     function test_Config() public view {
         assertEq(duck.name(), "The Ughly Duck");
-        assertEq(duck.MAX_SUPPLY(), 555);
+        assertEq(duck.MAX_SUPPLY(), 111);
         assertEq(duck.price(), PRICE);
         assertEq(duck.maxPerWallet(), 5);
         assertFalse(duck.mintOpen());
@@ -84,14 +84,14 @@ contract UghlyDuckTest is Test {
         _open();
         vm.deal(alice, 100 ether);
         vm.prank(alice);
-        duck.mint{value: 550 * PRICE}(550);
+        duck.mint{value: 106 * PRICE}(106);
         duck.ownerMint(bob, 4);
         vm.prank(bob);
         vm.expectRevert(UghlyDuck.SoldOut.selector);
         duck.mint{value: 2 * PRICE}(2);
         vm.prank(bob);
         duck.mint{value: PRICE}(1);
-        assertEq(duck.totalSupply(), 555);
+        assertEq(duck.totalSupply(), 111);
         assertEq(duck.balanceOf(bob), 5);
         vm.expectRevert(UghlyDuck.SoldOut.selector);
         duck.ownerMint(bob, 1);
@@ -161,10 +161,10 @@ contract UghlyDuckTest is Test {
         duck.setMaxPerWallet(1000);
         _open();
         vm.deal(alice, 1000 ether);
-        uint256[3] memory qs = [uint256(a) % 300 + 1, uint256(b) % 300 + 1, uint256(c) % 300 + 1];
+        uint256[3] memory qs = [uint256(a) % 60 + 1, uint256(b) % 60 + 1, uint256(c) % 60 + 1];
         for (uint256 i; i < 3; ++i) {
             uint256 q = qs[i];
-            bool over = duck.totalSupply() + q > 555; // read before prank: prank applies to the next call only
+            bool over = duck.totalSupply() + q > 111; // read before prank: prank applies to the next call only
             vm.prank(alice);
             if (over) {
                 vm.expectRevert(UghlyDuck.SoldOut.selector);
@@ -173,7 +173,7 @@ contract UghlyDuckTest is Test {
                 duck.mint{value: q * PRICE}(q);
             }
         }
-        assertLe(duck.totalSupply(), 555);
+        assertLe(duck.totalSupply(), 111);
         assertEq(address(duck).balance, duck.totalSupply() * PRICE);
     }
 }
