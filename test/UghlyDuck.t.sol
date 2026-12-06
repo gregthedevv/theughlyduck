@@ -17,7 +17,7 @@ contract UghlyDuckTest is Test {
     receive() external payable {}
 
     function setUp() public {
-        duck = new UghlyDuck("The Ughly Duck", "UGHLY", 111, PRICE, 5, "https://example.com/hidden.json");
+        duck = new UghlyDuck("The Ughly Duck", "TUD", 111, PRICE, 5, "https://example.com/hidden.json");
         vm.deal(alice, 10 ether);
         vm.deal(bob, 10 ether);
     }
@@ -26,6 +26,7 @@ contract UghlyDuckTest is Test {
 
     function test_Config() public view {
         assertEq(duck.name(), "The Ughly Duck");
+        assertEq(duck.symbol(), "TUD");
         assertEq(duck.MAX_SUPPLY(), 111);
         assertEq(duck.price(), PRICE);
         assertEq(duck.maxPerWallet(), 5);

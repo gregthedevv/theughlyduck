@@ -30,7 +30,7 @@ export const site = {
 
   /** Shown until the contract address is set (VITE_NFT_CONTRACT). Keep in sync with the deploy settings. */
   collection: {
-    symbol: "UGHLY",
+    symbol: "TUD",
     supply: 111,
     priceHype: "0.01",
     maxPerWallet: 5,

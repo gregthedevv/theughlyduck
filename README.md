@@ -25,7 +25,7 @@ Token ids run 1…111. The owner can **never** raise the supply. Not independent
 ## 1. Deploy (from your phone)
 
 1. Open `https://<your-domain>/deploy.html` **inside your wallet app's browser** (MetaMask, Rabby, OKX…), on Elysium with a little HYPE for gas.
-2. **Connect** → **Compile** → check the values (name, symbol, 111, 0.01, 5) → **Deploy contract**. Copy the address.
+2. **Connect** → **Compile** → check the values (The Ughly Duck, TUD, 111, 0.01, 5) → **Deploy contract**. Copy the address.
 3. Vercel → Project → **Settings → Environment Variables**: `VITE_NFT_CONTRACT` = that address → **Redeploy**.
 4. Back on `/deploy.html` → step 4 → **Open mint** when you're ready.
 
