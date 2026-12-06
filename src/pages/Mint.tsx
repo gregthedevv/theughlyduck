@@ -9,6 +9,40 @@ import { logoMark } from "../components/ui/icons";
 
 const C = site.collection;
 
+const PHASES = C.phases;
+const phaseName = (id: number) => PHASES.find((p) => p.id === id)?.name ?? "Mint";
+
+function PhaseList({ st }: { st: MintState | null }) {
+  return (
+    <ol className="mt-5 space-y-2">
+      {PHASES.map((p) => {
+        const live = st?.phases.find((x) => x.id === p.id);
+        const price = live ? formatHype(live.price) : p.price;
+        const max = live?.maxPerWallet ?? p.maxPerWallet;
+        const cap = live ? live.cap : p.cap; // 0 = whatever is left of the supply
+        const active = st?.phase === p.id;
+        const done = !!st && st.phase > p.id;
+        return (
+          <li key={p.id} className={cn("flex items-center gap-3 rounded-xl border p-3", active ? "border-up/50 bg-up/10" : "border-line bg-canvas/50")}>
+            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] font-semibold", active ? "bg-up text-canvas" : done ? "bg-raised text-muted line-through" : "bg-raised text-muted")}>{p.id}</span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 text-[14px] font-medium">
+                {p.name}
+                {active && <span className="rounded-full bg-up px-1.5 py-0.5 text-[10px] font-semibold uppercase text-canvas">Live</span>}
+                {done && <span className="text-[11px] text-subtle">Ended</span>}
+              </span>
+              <span className="block text-[12px] text-subtle">
+                {p.who} · max {max}/wallet · {cap ? (live ? `${live.minted}/${cap} ducks` : `${cap} ducks`) : "rest of supply"}
+              </span>
+            </span>
+            <span className="tnum shrink-0 text-[14px]">{price === "0" ? "Free" : `${price} HYPE`}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function MintCard() {
   const { user, openWallet } = useApp();
   const [st, setSt] = useState<MintState | null>(null);
@@ -38,11 +72,12 @@ function MintCard() {
   const minted = st?.minted ?? 0;
   const left = supply - minted;
   const soldOut = !!st && left <= 0;
-  const perWallet = st?.maxPerWallet ?? C.maxPerWallet;
-  const allowance = Math.max(0, Math.min(perWallet - (st?.mintedByUser ?? 0), left));
-  const maxQty = Math.max(1, user && st ? allowance : perWallet);
-  const priceLabel = st ? formatHype(st.price) : C.priceHype;
-  const total = st ? formatHype(st.price * BigInt(qty)) : (Number(C.priceHype) * qty).toFixed(2).replace(/\.?0+$/, "");
+  const live = !!st && st.phase !== 0;
+  const phaseLeft = st && st.cap ? st.cap - st.mintedThisPhase : left;
+  const phaseSoldOut = live && phaseLeft <= 0;
+  const allowance = st ? Math.max(0, Math.min(st.maxPerWallet - st.userMinted, left, phaseLeft)) : 0;
+  const maxQty = Math.max(1, user && st && live ? allowance : (st?.maxPerWallet || 2));
+  const total = st && live ? formatHype(st.price * BigInt(qty)) : null;
   const wrongNetwork = !!user && user.chainId !== ELYSIUM.chainId;
 
   useEffect(() => setQty((q) => Math.min(Math.max(1, q), maxQty)), [maxQty]);
@@ -65,19 +100,21 @@ function MintCard() {
   let action: { label: string; onClick?: () => void; disabled?: boolean };
   if (!isDeployed) action = { label: site.mint.soon, disabled: true };
   else if (soldOut) action = { label: site.mint.soldOut, disabled: true };
-  else if (st && !st.open) action = { label: site.mint.closed, disabled: true };
+  else if (st && !live) action = { label: site.mint.closed, disabled: true };
+  else if (phaseSoldOut) action = { label: `${phaseName(st!.phase)} sold out`, disabled: true };
   else if (!user) action = { label: site.mint.connect, onClick: openWallet };
   else if (wrongNetwork) action = { label: site.mint.switch, onClick: () => user.provider && void switchToElysium(user.provider).catch(() => {}) };
-  else if (allowance <= 0) action = { label: "Wallet limit reached", disabled: true };
-  else action = { label: site.mint.cta(qty), onClick: doMint, disabled: busy || !st };
+  else if (st && !st.userAllowed) action = { label: site.mint.notListed, disabled: true };
+  else if (allowance <= 0) action = { label: "Wallet limit reached for this phase", disabled: true };
+  else action = { label: st && st.price === 0n ? `Free mint ${qty}` : site.mint.cta(qty), onClick: doMint, disabled: busy || !st };
+
+  const status = !isDeployed ? "Soon" : soldOut ? "Sold out" : live ? phaseName(st!.phase) : st ? "Closed" : "…";
 
   return (
     <section id="mint" aria-label="Mint" className="scroll-mt-28 rounded-3xl border border-line-strong bg-panel p-5 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.9)] sm:p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-[18px] font-semibold tracking-[-0.02em]">Mint</h2>
-        <span className={cn("tnum rounded-full px-2.5 py-1 text-[12px]", isDeployed && st?.open && !soldOut ? "bg-up/15 text-up" : "bg-raised text-muted")}>
-          {!isDeployed ? "Soon" : soldOut ? "Sold out" : st?.open ? "Live" : st ? "Closed" : "…"}
-        </span>
+        <span className={cn("tnum rounded-full px-2.5 py-1 text-[12px]", live && !soldOut ? "bg-up/15 text-up" : "bg-raised text-muted")}>{status}</span>
       </div>
 
       <div className="mt-5">
@@ -92,26 +129,21 @@ function MintCard() {
         </div>
       </div>
 
-      <dl className="tnum mt-5 grid grid-cols-2 gap-3 text-[13px]">
-        <div className="rounded-xl border border-line bg-canvas/50 p-3">
-          <dt className="text-subtle">Price</dt>
-          <dd className="mt-1 text-[17px]">{priceLabel} HYPE</dd>
-        </div>
-        <div className="rounded-xl border border-line bg-canvas/50 p-3">
-          <dt className="text-subtle">Per wallet</dt>
-          <dd className="mt-1 text-[17px]">
-            {user && st?.mintedByUser != null ? `${st.mintedByUser} / ${perWallet}` : `Max ${perWallet}`}
-          </dd>
-        </div>
-      </dl>
+      <PhaseList st={st} />
 
-      <div className="mt-5 flex items-center justify-between rounded-xl border border-line bg-canvas/50 p-2">
+      {user && st && live && (
+        <p className={cn("mt-3 text-[13px]", st.userAllowed ? "text-up" : "text-muted")}>
+          {st.userAllowed ? `You can mint ${allowance} more in ${phaseName(st.phase)} (minted ${st.userMinted}/${st.maxPerWallet}).` : `This wallet isn't on the ${phaseName(st.phase).toLowerCase()} list.`}
+        </p>
+      )}
+
+      <div className="mt-4 flex items-center justify-between rounded-xl border border-line bg-canvas/50 p-2">
         <button aria-label="Fewer" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} className="grid h-11 w-11 place-items-center rounded-lg text-fg hover:bg-raised disabled:opacity-30">
           <Minus className="h-4 w-4" />
         </button>
         <div className="text-center">
           <div className="tnum text-[24px] font-semibold">{qty}</div>
-          <div className="tnum text-[12px] text-subtle">{total} HYPE</div>
+          <div className="tnum text-[12px] text-subtle">{total == null ? "—" : total === "0" ? "Free" : `${total} HYPE`}</div>
         </div>
         <button aria-label="More" onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={qty >= maxQty} className="grid h-11 w-11 place-items-center rounded-lg text-fg hover:bg-raised disabled:opacity-30">
           <Plus className="h-4 w-4" />
@@ -167,10 +199,10 @@ export function MintPage() {
   const G = site.gallery;
   const facts = [
     { k: "Supply", v: String(C.supply) },
-    { k: "Price", v: `${C.priceHype} HYPE` },
-    { k: "Per wallet", v: String(C.maxPerWallet) },
+    { k: "Free mint", v: "10 · max 1" },
+    { k: "Whitelist", v: "50 · 0.1 HYPE" },
+    { k: "Public", v: "0.25 HYPE" },
     { k: "Network", v: C.network },
-    { k: "Standard", v: C.standard },
     { k: "Symbol", v: C.symbol },
   ];
 

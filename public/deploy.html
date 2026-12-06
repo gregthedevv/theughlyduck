@@ -56,19 +56,22 @@
 
   <section class="step" id="s3">
     <h2><span class="dot">3</span>Deploy</h2>
-    <p>These values are written into the contract. Supply can never be raised later; price and wallet limit can be changed by the owner.</p>
+    <p>Name, symbol and supply are permanent. Phase prices, limits and caps can be changed later by the owner.</p>
     <div class="row">
       <div><label for="nm">Name</label><input id="nm" value="The Ughly Duck" /></div>
       <div><label for="sy">Symbol</label><input id="sy" value="TUD" /></div>
     </div>
     <div class="row">
       <div><label for="sp">Max supply</label><input id="sp" inputmode="numeric" value="111" /></div>
-      <div><label for="pr">Price (HYPE)</label><input id="pr" inputmode="decimal" value="0.01" /></div>
-    </div>
-    <div class="row">
-      <div><label for="mw">Max per wallet</label><input id="mw" inputmode="numeric" value="5" /></div>
       <div><label for="hu">Unrevealed metadata URL</label><input id="hu" autocomplete="off" spellcheck="false" /></div>
     </div>
+    <table style="margin:4px 0 10px">
+      <tr><td style="color:#b8b09c">Phase</td><td style="text-align:left;color:#b8b09c">Price (HYPE)</td><td style="text-align:left;color:#b8b09c">Max/wallet</td><td style="text-align:left;color:#b8b09c">Cap (0 = rest)</td></tr>
+      <tr><td>1 Free mint</td><td><input id="p1" value="0" inputmode="decimal" style="margin:4px 0" /></td><td><input id="m1" value="1" inputmode="numeric" style="margin:4px 0" /></td><td><input id="c1" value="10" inputmode="numeric" style="margin:4px 0" /></td></tr>
+      <tr><td>2 Whitelist</td><td><input id="p2" value="0.1" inputmode="decimal" style="margin:4px 0" /></td><td><input id="m2" value="2" inputmode="numeric" style="margin:4px 0" /></td><td><input id="c2" value="50" inputmode="numeric" style="margin:4px 0" /></td></tr>
+      <tr><td>3 Public</td><td><input id="p3" value="0.25" inputmode="decimal" style="margin:4px 0" /></td><td><input id="m3" value="2" inputmode="numeric" style="margin:4px 0" /></td><td><input id="c3" value="0" inputmode="numeric" style="margin:4px 0" /></td></tr>
+    </table>
+    <p>Free mint and Whitelist only accept wallets on their list (add them in step 4). Public is open to everyone.</p>
     <button id="b3" disabled>Deploy contract</button>
     <div class="out" id="o3"></div>
   </section>
@@ -81,7 +84,15 @@
     <button id="b4" class="alt">Load status</button>
     <div class="out" id="o4"></div>
     <div id="mg" style="display:none;margin-top:12px">
-      <button id="bOpen">Open mint</button><button id="bClose" class="alt">Close mint</button>
+      <label>Active phase (one at a time)</label>
+      <button id="ph1">Start Free mint</button><button id="ph2">Start Whitelist</button><button id="ph3">Start Public</button><button id="ph0" class="alt">Close mint</button>
+      <label for="al" style="margin-top:12px">Allowlist: paste addresses (one per line, or separated by commas/spaces)</label>
+      <textarea id="al" rows="5" style="font:inherit;font-size:16px;width:100%;padding:11px 14px;border:1px solid #3a362d;border-radius:12px;margin:0 0 10px;background:#201e19;color:#fbf7ec" placeholder="0x…" spellcheck="false"></textarea>
+      <button id="alF">Add to Free mint list</button><button id="alW">Add to Whitelist</button>
+      <button id="alFr" class="alt">Remove from Free</button><button id="alWr" class="alt">Remove from Whitelist</button>
+      <label for="ck" style="margin-top:12px">Check a wallet</label>
+      <input id="ck" placeholder="0x…" spellcheck="false" />
+      <button id="bCk" class="alt">Check lists</button>
       <label for="om" style="margin-top:12px">Owner mint (free, counts toward supply): to address, quantity</label>
       <div class="row"><input id="omTo" placeholder="0x…" spellcheck="false" /><input id="omQ" inputmode="numeric" placeholder="1" /></div>
       <button id="bOm" class="alt">Owner mint</button>
@@ -105,7 +116,8 @@
   const SOLC = 'v0.8.24+commit.e11b9ed9';
   const SOLC_URL = 'https://binaries.soliditylang.org/bin/soljson-' + SOLC + '.js';
   const OZ = ['access/Ownable.sol','interfaces/draft-IERC6093.sol','token/ERC721/ERC721.sol','token/ERC721/IERC721.sol','token/ERC721/IERC721Receiver.sol','token/ERC721/extensions/IERC721Metadata.sol','token/ERC721/utils/ERC721Utils.sol','utils/Context.sol','utils/Panic.sol','utils/Strings.sol','utils/introspection/ERC165.sol','utils/introspection/IERC165.sol','utils/math/Math.sol','utils/math/SafeCast.sol','utils/math/SignedMath.sol'].map((p) => '@openzeppelin/contracts/' + p);
-  const SEL = { open: '0xf8004d31', ownerMint: '0x484b973c', setBase: '0x55f804b3', withdraw: '0x51cff8d9', lock: '0x989bdbb6', owner: '0x8da5cb5b', total: '0x18160ddd', max: '0x32cb6b0c', price: '0xa035b1fe', mpw: '0x453c2310', isOpen: '0x24bbd049', revealed: '0x51830227', locked: '0x69d2ceb1', name: '0x06fdde03' };
+  const SEL = { setPhase: '0xc03afb59', setAllowlist: '0x1f0e3f78', ownerMint: '0x484b973c', setBase: '0x55f804b3', withdraw: '0x51cff8d9', lock: '0x989bdbb6', owner: '0x8da5cb5b', total: '0x18160ddd', max: '0x32cb6b0c', phase: '0xb1c9fe6e', phaseConfig: '0xea5923d0', phaseMinted: '0x0c7f8b93', allowlist: '0x149813c6', allowlistCount: '0xfcf67d47', revealed: '0x51830227', locked: '0x69d2ceb1' };
+  const PHASES = ['Closed', 'Free mint', 'Whitelist', 'Public'];
   const $ = (id) => document.getElementById(id);
   const eth = window.ethereum;
   let account = null, bin = null, stdInput = null;
@@ -126,6 +138,9 @@
         head += word(BigInt(headLen + tail.length / 2));
         const h = bytesHex(a.s);
         tail += word(BigInt(h.length / 2)) + h.padEnd(Math.ceil(h.length / 64) * 64, '0');
+      } else if (a && typeof a === 'object' && 'a' in a) {
+        head += word(BigInt(headLen + tail.length / 2));
+        tail += word(BigInt(a.a.length)) + a.a.map(word).join('');
       } else head += word(a);
     }
     return head + tail;
@@ -216,11 +231,15 @@
     try {
       $('b3').disabled = true;
       await ensureChain();
-      const supply = BigInt($('sp').value.trim()), mpw = BigInt($('mw').value.trim());
-      if (supply <= 0n || mpw <= 0n) throw new Error('Supply and max per wallet must be above 0.');
-      const price = toWei($('pr').value);
-      const args = abi([{ s: $('nm').value.trim() }, { s: $('sy').value.trim() }, supply, price, mpw, { s: $('hu').value.trim() }]);
-      const r = await send('o3', { data: '0x' + bin + args, gas: '0x' + (3200000).toString(16) }, 'Deploy');
+      const supply = BigInt($('sp').value.trim());
+      if (supply <= 0n) throw new Error('Supply must be above 0.');
+      const prices = [1, 2, 3].map((i) => toWei($('p' + i).value));
+      const maxes = [1, 2, 3].map((i) => BigInt($('m' + i).value.trim()));
+      const caps = [1, 2, 3].map((i) => BigInt($('c' + i).value.trim()));
+      if (maxes.some((m) => m <= 0n)) throw new Error('Max per wallet must be above 0 for every phase.');
+      if (caps.reduce((a, c) => a + c, 0n) > supply) throw new Error('Phase caps add up to more than the supply.');
+      const args = abi([{ s: $('nm').value.trim() }, { s: $('sy').value.trim() }, supply, ...prices, ...maxes, ...caps, { s: $('hu').value.trim() }]);
+      const r = await send('o3', { data: '0x' + bin + args, gas: '0x' + (4000000).toString(16) }, 'Deploy');
       const addr = r.contractAddress;
       const owner = '0x' + (await rpc('eth_call', [{ to: addr, data: SEL.owner }, 'latest'])).slice(-40);
       $('o3').className = 'out';
@@ -228,7 +247,7 @@
         <div class="addr"><span>${esc(addr)}</span><button type="button" data-copy="${esc(addr)}">Copy</button></div>
         <a href="${EXPLORER}/address/${esc(addr)}" target="_blank" rel="noreferrer">Open in explorer</a>
         <p style="margin:10px 0 0">Constructor arguments (for verification): <code style="word-break:break-all">${esc(args)}</code></p>
-        <p style="margin:10px 0 0">In Vercel set <code>VITE_NFT_CONTRACT</code> to this address and redeploy. Then open the mint in step 4.</p>`;
+        <p style="margin:10px 0 0">In Vercel set <code>VITE_NFT_CONTRACT</code> to this address and redeploy. Then add your lists and start a phase in step 4.</p>`;
       $('ca').value = addr;
       $('s3').classList.add('done');
       await status();
@@ -240,17 +259,24 @@
     if (!isAddr(ca)) throw new Error('Paste a valid contract address.');
     const code = await rpc('eth_getCode', [ca, 'latest']);
     if (!code || code === '0x') throw new Error('No contract at that address on Elysium.');
-    const [owner, total, max, price, mpw, open, rev, locked, bal] = await Promise.all([
-      rpc('eth_call', [{ to: ca, data: SEL.owner }, 'latest']).then((h) => '0x' + h.slice(-40)),
-      call(ca, SEL.total), call(ca, SEL.max), call(ca, SEL.price), call(ca, SEL.mpw), call(ca, SEL.isOpen), call(ca, SEL.revealed), call(ca, SEL.locked),
+    const raw = (data) => rpc('eth_call', [{ to: ca, data }, 'latest']);
+    const ws = (h) => (h.replace(/^0x/, '').match(/.{64}/g) || []).map((x) => BigInt('0x' + x));
+    const [owner, total, max, ph, rev, locked, bal, ...more] = await Promise.all([
+      raw(SEL.owner).then((h) => '0x' + h.slice(-40)),
+      call(ca, SEL.total), call(ca, SEL.max), call(ca, SEL.phase), call(ca, SEL.revealed), call(ca, SEL.locked),
       rpc('eth_getBalance', [ca, 'latest']).then(BigInt),
+      ...[1, 2, 3].flatMap((i) => [raw(SEL.phaseConfig + word(BigInt(i))), call(ca, SEL.phaseMinted + word(BigInt(i))), call(ca, SEL.allowlistCount + word(BigInt(i)))]),
     ]);
+    const rows = [1, 2, 3].map((i) => {
+      const c = ws(more[(i - 1) * 3]), pm = more[(i - 1) * 3 + 1], ac = more[(i - 1) * 3 + 2];
+      const cap = c[2] === 0n ? 'rest' : String(c[2]);
+      return `<tr><td>${PHASES[i]}${Number(ph) === i ? ' <b style="color:#ffd43b">LIVE</b>' : ''}</td><td>${fmtHype(c[0])} HYPE · max ${c[1]} · ${pm}/${cap}${c[3] === 1n ? ' · list ' + ac : ' · open'}</td></tr>`;
+    }).join('');
     $('o4').className = 'out';
     $('o4').innerHTML = `<table>
       <tr><td>Minted</td><td>${total} / ${max}</td></tr>
-      <tr><td>Mint</td><td>${open === 1n ? 'OPEN' : 'closed'}</td></tr>
-      <tr><td>Price</td><td>${fmtHype(price)} HYPE</td></tr>
-      <tr><td>Max per wallet</td><td>${mpw}</td></tr>
+      <tr><td>Active phase</td><td>${PHASES[Number(ph)] || ph}</td></tr>
+      ${rows}
       <tr><td>Revealed</td><td>${rev === 1n ? 'yes' : 'no'}${locked === 1n ? ' · locked' : ''}</td></tr>
       <tr><td>Contract balance</td><td>${fmtHype(bal)} HYPE</td></tr>
       <tr><td>Owner</td><td>${esc(owner.slice(0, 6))}…${esc(owner.slice(-4))}${account && owner.toLowerCase() === account.toLowerCase() ? ' (you)' : ''}</td></tr>
@@ -274,8 +300,25 @@
       $(btn).disabled = false;
     };
   };
-  act('bOpen', 'Open mint', () => SEL.open + word(1n));
-  act('bClose', 'Close mint', () => SEL.open + word(0n));
+  [0, 1, 2, 3].forEach((i) => act('ph' + i, i ? 'Start ' + PHASES[i] : 'Close mint', () => SEL.setPhase + word(BigInt(i))));
+  const parseList = () => {
+    const text = $('al').value;
+    const list = [...new Set((text.match(/0x[0-9a-fA-F]{40}/g) || []).map((a) => a.toLowerCase()))];
+    if (text.replace(/0x[0-9a-fA-F]{40}/g, '').replace(/[\s,;]+/g, '')) throw new Error('Some entries are not valid addresses. Fix them and try again.');
+    if (!list.length) throw new Error('Paste at least one address.');
+    if (list.length > 300) throw new Error('Add at most 300 addresses per transaction.');
+    return list;
+  };
+  [['alF', 1, true], ['alW', 2, true], ['alFr', 1, false], ['alWr', 2, false]].forEach(([id, p, on]) =>
+    act(id, (on ? 'Add to ' : 'Remove from ') + PHASES[p] + ' list', () => SEL.setAllowlist + abi([BigInt(p), { a: parseList() }, on ? 1n : 0n])));
+  $('bCk').onclick = async () => {
+    try {
+      const a = $('ck').value.trim(), ca = $('ca').value.trim();
+      if (!isAddr(a) || !isAddr(ca)) throw new Error('Enter a wallet and load the contract first.');
+      const [f, w] = await Promise.all([1, 2].map((p) => call(ca, SEL.allowlist + word(BigInt(p)) + word(a))));
+      say('o5', `Free mint list: ${f === 1n ? 'yes' : 'no'} · Whitelist: ${w === 1n ? 'yes' : 'no'}`, 'ok');
+    } catch (e) { say('o5', esc(errText(e)), 'err'); }
+  };
   act('bOm', 'Owner mint', () => {
     const to = $('omTo').value.trim(); const q = BigInt($('omQ').value.trim() || '0');
     if (!isAddr(to) || q <= 0n) throw new Error('Enter an address and a quantity above 0.');

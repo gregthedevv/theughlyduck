@@ -4,6 +4,7 @@ dist
 *.log
 .env
 .env.*
-out/
-cache/
-lib/
+# Foundry (repo root only; src/lib is app code)
+/out/
+/cache/
+/lib/

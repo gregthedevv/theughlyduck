@@ -1,6 +1,12 @@
 # The Ughly Duck — mint site
 
-111 ERC-721 ducks on **Elysium mainnet** (Kinetiq, chain ID `99901`), minted for **0.01 HYPE** each, max **5 per wallet**.
+111 ERC-721 ducks (symbol **TUD**) on **Elysium mainnet** (Kinetiq, chain ID `99901`), minted in three phases:
+
+| Phase | Ducks | Price | Max per wallet | Who |
+| --- | --- | --- | --- | --- |
+| 1 Free mint | 10 | free | 1 | free mint list |
+| 2 Whitelist | 50 | 0.1 HYPE | 2 | whitelist |
+| 3 Public | the rest (51+) | 0.25 HYPE | 2 | everyone |
 
 - Contract: [`public/contracts/UghlyDuck.sol`](public/contracts/UghlyDuck.sol) (OpenZeppelin 5.1 ERC-721 + Ownable, vendored next to it)
 - Tests: [`test/UghlyDuck.t.sol`](test/UghlyDuck.t.sol) (Foundry; GitHub Actions runs them on every contract change)
@@ -11,23 +17,25 @@
 
 | Function | Who | Effect |
 | --- | --- | --- |
-| `mint(quantity)` | anyone | pays `price × quantity` in HYPE, only while the mint is open, within supply and the per-wallet cap |
-| `setMintOpen(bool)` | owner | open / close the public mint (starts **closed**) |
-| `ownerMint(to, quantity)` | owner | free mint for team or giveaways, still capped by max supply |
-| `setPrice`, `setMaxPerWallet` | owner | change price / cap |
-| `setHiddenURI(uri)` | owner | metadata shown before reveal (one URI for all tokens) |
-| `setBaseURI(base)` | owner | reveal: `tokenURI(id) = base + id + ".json"` |
-| `lockMetadata()` | owner | freeze metadata forever (after reveal) |
+| `mint(quantity)` | anyone | mints in the active phase: checks the list (free/whitelist), phase cap, per-wallet cap and exact price |
+| `setPhase(0–3)` | owner | 0 closed (start), 1 free mint, 2 whitelist, 3 public — one phase at a time |
+| `setAllowlist(phase, addresses, bool)` | owner | add / remove wallets on the free mint (1) or whitelist (2) list |
+| `setPhaseConfig(phase, price, maxPerWallet, cap, listOnly)` | owner | change a phase's settings |
+| `ownerMint(to, quantity)` | owner | free mint for team or giveaways, capped by max supply only |
+| `setHiddenURI` / `setBaseURI` / `lockMetadata` | owner | hidden metadata, reveal, freeze forever |
 | `withdraw(to)` | owner | send the mint proceeds (HYPE) to an address |
+| `mintInfo(user)` | view | phase, minted, price, limits and the user's eligibility in one call |
 
-Token ids run 1…111. The owner can **never** raise the supply. Not independently audited.
+Per-wallet limits count per phase. Unminted free/whitelist ducks roll over to public. Token ids run 1…111;
+the owner can **never** raise the supply. Not independently audited.
 
 ## 1. Deploy (from your phone)
 
 1. Open `https://<your-domain>/deploy.html` **inside your wallet app's browser** (MetaMask, Rabby, OKX…), on Elysium with a little HYPE for gas.
-2. **Connect** → **Compile** → check the values (The Ughly Duck, TUD, 111, 0.01, 5) → **Deploy contract**. Copy the address.
+2. **Connect** → **Compile** → check the values (The Ughly Duck, TUD, 111 and the three phase rows) → **Deploy contract**. Copy the address.
 3. Vercel → Project → **Settings → Environment Variables**: `VITE_NFT_CONTRACT` = that address → **Redeploy**.
-4. Back on `/deploy.html` → step 4 → **Open mint** when you're ready.
+4. Back on `/deploy.html` → step 4: paste wallets → **Add to Free mint list** / **Add to Whitelist**, then **Start Free mint**,
+   later **Start Whitelist**, then **Start Public**.
 
 Optional: verify the contract on the Elysium explorer (Blockscout) → **Verify & Publish** → *Solidity (Standard JSON input)*,
 compiler `v0.8.24+commit.e11b9ed9`, upload the file from **Download verification JSON**, paste the constructor

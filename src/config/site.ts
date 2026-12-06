@@ -32,22 +32,26 @@ export const site = {
   collection: {
     symbol: "TUD",
     supply: 111,
-    priceHype: "0.01",
-    maxPerWallet: 5,
     network: "Elysium",
     standard: "ERC-721",
+    phases: [
+      { id: 1, name: "Free mint", who: "Free mint list", price: "0", maxPerWallet: 1, cap: 10 },
+      { id: 2, name: "Whitelist", who: "Whitelist", price: "0.1", maxPerWallet: 2, cap: 50 },
+      { id: 3, name: "Public", who: "Everyone", price: "0.25", maxPerWallet: 2, cap: 0 },
+    ],
   },
 
   hero: {
     kicker: "111 ducks on Elysium",
     title: "The Ughly Duck",
-    lede: "A collection of 111 hand-made ducks that never made it into the pretty pond. Minted on Elysium, the fast Layer 2 next to Hyperliquid.",
+    lede: "111 hand-made ducks that never made it into the pretty pond. Minted on Elysium, the fast Layer 2 next to Hyperliquid.",
   },
 
   mint: {
     soon: "Mint opens soon",
     soonNote: "The contract isn't live yet. Follow along so you don't miss the start.",
     closed: "Mint is closed right now",
+    notListed: "Not on the list for this phase",
     soldOut: "Sold out",
     cta: (n: number) => `Mint ${n} ${n === 1 ? "duck" : "ducks"}`,
     connect: "Connect wallet to mint",
@@ -63,11 +67,11 @@ export const site = {
   },
 
   faq: [
-    { q: "How much does it cost?", a: "0.01 HYPE per duck, plus a small gas fee in HYPE on Elysium." },
-    { q: "How many can I mint?", a: "Up to 5 per wallet, while supply lasts. There are 111 ducks in total and never more." },
+    { q: "How does the mint work?", a: "Three phases, one after another. Free mint: 10 ducks for the free mint list, 1 per wallet. Whitelist: 50 ducks at 0.1 HYPE, 2 per wallet. Public: the rest at 0.25 HYPE, 2 per wallet, open to everyone." },
+    { q: "How do I get on the free mint or whitelist?", a: "Follow the collection's announcements. Lists are set by the team before each phase starts; the mint card tells you if your wallet is on the list." },
+    { q: "Can I mint in more than one phase?", a: "Yes. Limits count per phase, so a wallet on both lists can mint in free mint, whitelist and public." },
     { q: "Which network is it on?", a: "Elysium (chain 99901), Kinetiq's Layer 2 next to Hyperliquid. Gas is paid in HYPE. When you connect, your wallet is offered a switch to Elysium." },
     { q: "When do I see my duck?", a: "Right after minting you own a numbered duck. The artwork is revealed after mint; until then it shows a mystery card." },
-    { q: "Which wallets work?", a: "MetaMask, Rabby, Coinbase Wallet, OKX, Trust, Phantom, Bitget and Brave, plus most wallets that support EIP-6963." },
     { q: "Is this an investment?", a: "No. The Ughly Duck is a collectible. There's no promise of value, rewards or returns." },
   ],
 
