@@ -23,6 +23,7 @@ export const site = {
     connect: "Connect",
     links: [
       { label: "Mint", target: "mint" },
+      { label: "Tasks", target: "tasks" },
       { label: "Collection", target: "collection" },
       { label: "FAQ", target: "faq" },
     ],
@@ -59,6 +60,19 @@ export const site = {
     gasNote: "You pay the mint price plus a small HYPE gas fee on Elysium.",
   },
 
+  /**
+   * Whitelist tasks on X. Set the account and the post, then redeploy:
+   * xHandle: "theughlyduck" (without @) · tweetUrl: "https://x.com/theughlyduck/status/1234567890"
+   */
+  tasks: {
+    xHandle: "",
+    tweetUrl: "",
+    title: "Earn a whitelist spot",
+    note: "Do the three tasks on X, enter your X username and send it with your wallet. The team checks entries and adds picked wallets to the whitelist before the phase starts.",
+    soon: "Tasks open soon. The X post isn't up yet.",
+    sent: "Entry sent. If you're picked, this wallet is added to the whitelist; the mint card shows it when the whitelist starts.",
+  },
+
   gallery: {
     title: "Meet the ducks",
     note: "Artwork reveals after mint. Until then every duck shows the same mystery card.",
@@ -68,7 +82,7 @@ export const site = {
 
   faq: [
     { q: "How does the mint work?", a: "Three phases, one after another. Free mint: 10 ducks for the free mint list, 1 per wallet. Whitelist: 50 ducks at 0.1 HYPE, 2 per wallet. Public: the rest at 0.25 HYPE, 2 per wallet, open to everyone." },
-    { q: "How do I get on the free mint or whitelist?", a: "Follow the collection's announcements. Lists are set by the team before each phase starts; the mint card tells you if your wallet is on the list." },
+    { q: "How do I get on the free mint or whitelist?", a: "Whitelist: do the tasks on this page (follow, like and retweet on X) and send your entry with your wallet. The team checks entries and adds picked wallets before the whitelist starts. Free mint list: set by the team. The mint card tells you if your wallet is on a list." },
     { q: "Can I mint in more than one phase?", a: "Yes. Limits count per phase, so a wallet on both lists can mint in free mint, whitelist and public." },
     { q: "Which network is it on?", a: "Elysium (chain 99901), Kinetiq's Layer 2 next to Hyperliquid. Gas is paid in HYPE. When you connect, your wallet is offered a switch to Elysium." },
     { q: "When do I see my duck?", a: "Right after minting you own a numbered duck. The artwork is revealed after mint; until then it shows a mystery card." },
@@ -77,7 +91,7 @@ export const site = {
 
   /** Terms and Privacy. Plain-language starting point; have a lawyer review before relying on it. */
   legal: {
-    updated: "December 5, 2026",
+    updated: "December 11, 2026",
     terms: {
       title: "Terms of use",
       intro: "These terms apply when you use this website to view or mint The Ughly Duck. By using it you agree to them.",
@@ -96,7 +110,8 @@ export const site = {
       title: "Privacy policy",
       intro: "This site is built to collect as little as possible. There are no accounts, no email sign-up and no tracking cookies.",
       sections: [
-        { h: "What we don't collect", p: "We don't ask for your name, email or ID, and we don't use analytics or advertising trackers." },
+        { h: "What we don't collect", p: "We don't ask for your name, email or ID, and we don't use analytics or advertising trackers. The only thing you can choose to send us is a whitelist task entry (see below)." },
+        { h: "Whitelist task entries", p: "If you send a whitelist entry, we store your wallet address and the X username you typed so the team can check the tasks. It's used only to build the whitelist." },
         { h: "Your wallet address", p: "When you connect a wallet, its public address is used in your browser to read how many ducks you've minted and to send your mint transaction. Your session isn't stored: it ends when you close or reload the page." },
         { h: "Services your browser talks to", p: "The site's code in your browser connects directly to the Elysium RPC (contract data and transactions), your wallet extension or app, and Google Fonts. Each sees your IP address under its own privacy policy." },
         { h: "Hosting", p: "The site is hosted on Vercel, which may keep standard server logs such as IP address, browser type and time of request." },

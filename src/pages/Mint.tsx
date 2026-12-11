@@ -6,6 +6,7 @@ import { ELYSIUM, switchToElysium } from "../lib/elysium";
 import { cn } from "../lib/format";
 import { explorerContract, explorerToken, explorerTx, formatHype, isDeployed, mint, readState, type MintState } from "../lib/nft";
 import { logoMark } from "../components/ui/icons";
+import { Tasks } from "../components/Tasks";
 
 const C = site.collection;
 
@@ -225,6 +226,8 @@ export function MintPage() {
         </div>
         <MintCard />
       </section>
+
+      <Tasks />
 
       {/* Collection */}
       <section id="collection" className="scroll-mt-28 border-t border-line py-14">

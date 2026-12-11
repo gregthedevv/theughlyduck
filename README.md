@@ -41,6 +41,19 @@ Optional: verify the contract on the Elysium explorer (Blockscout) → **Verify 
 compiler `v0.8.24+commit.e11b9ed9`, upload the file from **Download verification JSON**, paste the constructor
 arguments shown after deploy.
 
+## Whitelist tasks (follow, like, retweet on X)
+
+The site's **Tasks** section asks people to follow the collection on X, like and retweet one post, then send their
+X username with their connected wallet. Entries are saved by `api/tasks.ts` (a Vercel function).
+
+1. `src/config/site.ts` → `tasks.xHandle` (e.g. `theughlyduck`, no @) and `tasks.tweetUrl` (the post's link). Until both are set the section shows "Tasks open soon".
+2. Vercel → **Storage** → create **Upstash for Redis** and connect it to the project (adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`).
+3. Vercel → **Settings → Environment Variables**: `TASKS_ADMIN_KEY` = any long random text → **Redeploy**.
+4. `/deploy.html` → step 4 → type the admin key → **Load task entries**. The wallets land in the allowlist box with their X usernames listed;
+   check them on X, remove any you don't want, then **Add to Whitelist**.
+
+X has no free API to confirm follows/likes/retweets, so a task counts once it's opened; checking happens by hand in step 4.
+
 ## 2. Artwork and reveal
 
 Before reveal every duck shows `public/metadata/hidden.json` (a "Revealing soon" card).

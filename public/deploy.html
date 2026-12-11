@@ -86,6 +86,10 @@
     <div id="mg" style="display:none;margin-top:12px">
       <label>Active phase (one at a time)</label>
       <button id="ph1">Start Free mint</button><button id="ph2">Start Whitelist</button><button id="ph3">Start Public</button><button id="ph0" class="alt">Close mint</button>
+      <label for="tk" style="margin-top:12px">Whitelist task entries (from the site's Tasks section): admin key = TASKS_ADMIN_KEY in Vercel</label>
+      <input id="tk" type="password" placeholder="Admin key" autocomplete="off" spellcheck="false" />
+      <button id="bTk" class="alt">Load task entries</button>
+      <div class="out" id="oT"></div>
       <label for="al" style="margin-top:12px">Allowlist: paste addresses (one per line, or separated by commas/spaces)</label>
       <textarea id="al" rows="5" style="font:inherit;font-size:16px;width:100%;padding:11px 14px;border:1px solid #3a362d;border-radius:12px;margin:0 0 10px;background:#201e19;color:#fbf7ec" placeholder="0x…" spellcheck="false"></textarea>
       <button id="alF">Add to Free mint list</button><button id="alW">Add to Whitelist</button>
@@ -311,6 +315,20 @@
   };
   [['alF', 1, true], ['alW', 2, true], ['alFr', 1, false], ['alWr', 2, false]].forEach(([id, p, on]) =>
     act(id, (on ? 'Add to ' : 'Remove from ') + PHASES[p] + ' list', () => SEL.setAllowlist + abi([BigInt(p), { a: parseList() }, on ? 1n : 0n])));
+  $('bTk').onclick = async () => {
+    try {
+      const k = $('tk').value.trim();
+      if (!k) throw new Error('Enter the admin key.');
+      const r = await fetch('/api/tasks?key=' + encodeURIComponent(k), { cache: 'no-store' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Could not load entries.');
+      const list = d.entries || [];
+      if (!list.length) return say('oT', 'No entries yet.', 'ok');
+      $('al').value = list.map((e) => e.address).join('\n');
+      say('oT', `${list.length} entries loaded into the allowlist box below. Check the X accounts, remove any you don't want, then tap <b>Add to Whitelist</b>.<br>` +
+        list.map((e) => `${esc(e.address.slice(0, 6) + '…' + e.address.slice(-4))} · <a href="https://x.com/${esc(e.x)}" target="_blank" rel="noreferrer">@${esc(e.x)}</a>`).join('<br>'), 'ok');
+    } catch (e) { say('oT', esc(errText(e)), 'err'); }
+  };
   $('bCk').onclick = async () => {
     try {
       const a = $('ck').value.trim(), ca = $('ca').value.trim();
