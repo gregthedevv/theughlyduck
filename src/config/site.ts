@@ -68,7 +68,7 @@ export const site = {
     xHandle: "tudnftclub",
     tweetUrl: "https://x.com/tudnftclub/status/2129425279227421046",
     title: "Earn a whitelist spot",
-    note: "Do the three tasks on X, enter your X username and send it with your wallet. The team checks entries and adds picked wallets to the whitelist before the phase starts.",
+    note: "Do the three tasks on X, then submit your wallet address and X username. The team checks entries and adds picked wallets to the whitelist before the phase starts.",
     soon: "Tasks open soon. The X post isn't up yet.",
     sent: "Entry sent. If you're picked, this wallet is added to the whitelist; the mint card shows it when the whitelist starts.",
   },
@@ -82,7 +82,7 @@ export const site = {
 
   faq: [
     { q: "How does the mint work?", a: "Three phases, one after another. Free mint: 10 ducks for the free mint list, 1 per wallet. Whitelist: 50 ducks at 0.1 HYPE, 2 per wallet. Public: the rest at 0.25 HYPE, 2 per wallet, open to everyone." },
-    { q: "How do I get on the free mint or whitelist?", a: "Whitelist: do the tasks on this page (follow, like and retweet on X) and send your entry with your wallet. The team checks entries and adds picked wallets before the whitelist starts. Free mint list: set by the team. The mint card tells you if your wallet is on a list." },
+    { q: "How do I get on the free mint or whitelist?", a: "Whitelist: do the tasks on this page (follow, like and retweet on X) and submit your wallet address with your X username. The team checks entries and adds picked wallets before the whitelist starts. Free mint list: set by the team. The mint card tells you if your wallet is on a list." },
     { q: "Can I mint in more than one phase?", a: "Yes. Limits count per phase, so a wallet on both lists can mint in free mint, whitelist and public." },
     { q: "Which network is it on?", a: "Elysium (chain 99901), Kinetiq's Layer 2 next to Hyperliquid. Gas is paid in HYPE. When you connect, your wallet is offered a switch to Elysium." },
     { q: "When do I see my duck?", a: "Right after minting you own a numbered duck. The artwork is revealed after mint; until then it shows a mystery card." },

@@ -26,9 +26,10 @@ const load = (): Record<string, boolean> => {
 };
 
 export function Tasks() {
-  const { user, openWallet } = useApp();
+  const { user } = useApp();
   const [done, setDone] = useState<Record<string, boolean>>(load);
   const [x, setX] = useState("");
+  const [wallet, setWallet] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState("");
@@ -41,19 +42,27 @@ export function Tasks() {
     }
   }, [done]);
 
-  // Already sent from this wallet?
+  // Connected wallet fills the box; anyone can also paste an address by hand
+  useEffect(() => {
+    if (user) setWallet(user.address);
+  }, [user?.address]);
+
+  const addr = wallet.trim();
+  const validAddr = /^0x[0-9a-fA-F]{40}$/.test(addr);
+
+  // Already sent for this wallet?
   useEffect(() => {
     setSent(false);
-    if (!user || !ready) return;
+    if (!validAddr || !ready) return;
     let off = false;
-    fetch(`/api/tasks?address=${user.address}`)
+    fetch(`/api/tasks?address=${addr}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => !off && d?.submitted && setSent(true))
       .catch(() => {});
     return () => {
       off = true;
     };
-  }, [user?.address]);
+  }, [addr, validAddr]);
 
   const allDone = TASKS.every((t) => done[t.id]);
   const cleanX = x.trim().replace(/^@/, "");
@@ -65,12 +74,12 @@ export function Tasks() {
   };
 
   const submit = async () => {
-    if (!user) return openWallet();
     setErr("");
+    if (!validAddr) return setErr("Enter a valid wallet address (0x… , 42 characters).");
     if (!/^[A-Za-z0-9_]{1,15}$/.test(cleanX)) return setErr("Enter your X username (letters, numbers and _ only).");
     setBusy(true);
     try {
-      const r = await fetch("/api/tasks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: user.address, x: cleanX }) });
+      const r = await fetch("/api/tasks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: addr, x: cleanX }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Couldn't send. Try again.");
       setSent(true);
@@ -125,12 +134,26 @@ export function Tasks() {
 
               {sent ? (
                 <p className="mt-4 rounded-xl bg-up/10 px-3 py-2.5 text-[13px] text-up">
-                  {user && <b className="tnum">{shortAddress(user.address)} · </b>}
+                  {validAddr && <b className="tnum">{shortAddress(addr)} · </b>}
                   {T.sent}
                 </p>
               ) : (
                 <>
-                  <label htmlFor="x-user" className="mt-4 block text-[13px] text-muted">
+                  <label htmlFor="wl-wallet" className="mt-4 block text-[13px] text-muted">
+                    Your wallet address (EVM, used on Elysium)
+                  </label>
+                  <input
+                    id="wl-wallet"
+                    value={wallet}
+                    onChange={(e) => setWallet(e.target.value)}
+                    placeholder="0x…"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={42}
+                    className={cn("tnum mt-1.5 h-12 w-full rounded-xl border bg-canvas/50 px-3 text-[15px] outline-none focus:border-up/60", addr && !validAddr ? "border-down/60" : "border-line")}
+                  />
+                  <label htmlFor="x-user" className="mt-3 block text-[13px] text-muted">
                     Your X username
                   </label>
                   <div className="mt-1.5 flex items-center rounded-xl border border-line bg-canvas/50 px-3 focus-within:border-up/60">
@@ -149,11 +172,11 @@ export function Tasks() {
                   </div>
                   <button
                     onClick={submit}
-                    disabled={busy || (!!user && (!allDone || !cleanX))}
+                    disabled={busy || !allDone || !cleanX || !validAddr}
                     className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-up text-[16px] font-semibold text-canvas transition-colors hover:bg-[#ffe27a] disabled:bg-raised disabled:text-muted"
                   >
                     {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                    {!user ? "Connect wallet to enter" : !allDone ? "Finish the 3 tasks first" : "Send whitelist entry"}
+                    {!allDone ? "Finish the 3 tasks first" : !validAddr ? "Enter your wallet" : !cleanX ? "Enter your X username" : "Submit wallet"}
                   </button>
                   {err && <p className="mt-3 rounded-xl bg-down/10 px-3 py-2.5 text-[13px] text-down">{err}</p>}
                 </>

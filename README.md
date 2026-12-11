@@ -43,8 +43,8 @@ arguments shown after deploy.
 
 ## Whitelist tasks (follow, like, retweet on X)
 
-The site's **Tasks** section asks people to follow the collection on X, like and retweet one post, then send their
-X username with their connected wallet. Entries are saved by `api/tasks.ts` (a Vercel function).
+The site's **Tasks** section asks people to follow the collection on X, like and retweet one post, then submit
+their wallet address (typed or filled from a connected wallet) and X username. Entries are saved by `api/tasks.ts` (a Vercel function).
 
 1. `src/config/site.ts` → `tasks.xHandle` (e.g. `theughlyduck`, no @) and `tasks.tweetUrl` (the post's link). Until both are set the section shows "Tasks open soon".
 2. Vercel → **Storage** → create **Upstash for Redis** and connect it to the project (adds `KV_REST_API_URL` / `KV_REST_API_TOKEN`).
