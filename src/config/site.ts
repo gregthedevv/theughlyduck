@@ -65,8 +65,8 @@ export const site = {
    * xHandle: "theughlyduck" (without @) · tweetUrl: "https://x.com/theughlyduck/status/1234567890"
    */
   tasks: {
-    xHandle: "",
-    tweetUrl: "",
+    xHandle: "tudnftclub",
+    tweetUrl: "https://x.com/tudnftclub/status/2129425279227421046",
     title: "Earn a whitelist spot",
     note: "Do the three tasks on X, enter your X username and send it with your wallet. The team checks entries and adds picked wallets to the whitelist before the phase starts.",
     soon: "Tasks open soon. The X post isn't up yet.",
@@ -128,6 +128,6 @@ export const site = {
       { label: "Privacy", page: "privacy" as PageId },
     ],
     /** Add the collection's X profile when it exists, e.g. "https://x.com/..." */
-    x: "",
+    x: "https://x.com/tudnftclub",
   },
 } as const;
